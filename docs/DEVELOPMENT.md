@@ -42,4 +42,4 @@ python3 scripts/export_source.py /path/to/new/澄闻-source.zip
 
 脚本只导出审查后的白名单，包含 MIT LICENSE、隐私/安全/贡献说明、CI、测试、构建脚本和必要资源，附 ZIP 校验和及含执行权限的逐文件清单；先暂存完整三件套再排他发布，目标已存在时拒绝覆盖，失败回滚本次输出。不要导出到 `Sources/` 或 `Tests/`。历史引擎、私有维护记录、缓存与个人材料不进入导出。无 Git 仓库时构建信息的提交/dirty 值为 null，不虚构提交。
 
-GitHub CI 仅执行验证，不部署、不发布。它使用固定官方 Action commit，安装隔离宿主依赖和 FFmpeg，失败时归档验证日志。新增 CI 配置不代表远端已运行通过。变更记录见 [CHANGELOG](../CHANGELOG.md)，贡献及敏感信息反馈分别见 [CONTRIBUTING](../CONTRIBUTING.md)、[SECURITY](../SECURITY.md)。
+GitHub CI 仅执行验证，不部署、不发布。它使用固定官方 Action commit，安装隔离宿主依赖和 FFmpeg，公开日志只报告门禁结果，完整验证输出不上传为附件。失败时在受控环境复现对应提交。公开 QA 保留版本、范围、结论与限制，完整日志和逐轮数据保存在受控位置。新增 CI 配置不代表远端已运行通过。变更记录见 [CHANGELOG](../CHANGELOG.md)，贡献及敏感信息反馈分别见 [CONTRIBUTING](../CONTRIBUTING.md)、[SECURITY](../SECURITY.md)。

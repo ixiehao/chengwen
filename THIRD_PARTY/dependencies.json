@@ -1,11 +1,11 @@
 [
   {
     "name": "Tabler Icons",
-    "version": "3.35.0",
+    "version": "3.57.0",
     "license": "MIT",
-    "source": "https://github.com/tabler/tabler-icons",
+    "source": "https://github.com/tabler/tabler-icons/tree/39628b9e7bed71aa7a75afb565faeadc6ce9c272",
     "notice": "tabler-icons-LICENSE.txt",
-    "use": "Official icons exported as PNG for native controls."
+    "use": "Selected official Outline icons exported as template PNG for native controls; names and hashes in Resources/Tabler/manifest.json."
   },
   {
     "name": "TuneWeave request-encoding reference",

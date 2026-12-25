@@ -14,6 +14,7 @@ import SwiftUI
     var window:NSWindow!
     var model:AppModel!
     var temporaryRoot:URL?
+    private(set) var aboutWindow: AboutWindow?
     private var terminating=false
     private var checkingForUpdates = false
     private var updateRetryAt: Date?
@@ -22,8 +23,12 @@ import SwiftUI
     private var pendingUpdate: ReleaseCheck?
     private var updateTask: Task<Void, Never>?
     var updateLoader: (String) async -> ReleaseCheck = { await ReleaseCheck.latest(installedVersion: $0) }
+    static func previewEnabled(arguments: [String], info: [String: Any]) -> Bool {
+        arguments.contains("--ui-preview") || info["ChengWenUIPreview"] as? Bool == true
+    }
     func applicationDidFinishLaunching(_ notification:Notification) {
-        let testing=CommandLine.arguments.contains("--native-smoke") || CommandLine.arguments.contains("--ui-preview")
+        let preview = Self.previewEnabled(arguments: CommandLine.arguments, info: Bundle.main.infoDictionary ?? [:])
+        let testing=CommandLine.arguments.contains("--native-smoke") || preview
         if testing {
             temporaryRoot=FileManager.default.temporaryDirectory.appendingPathComponent("chengwen-native-qa-"+UUID().uuidString)
         }
@@ -49,8 +54,8 @@ import SwiftUI
         window.contentView=host
         makeMenu();window.center()
         if !(testing && CommandLine.arguments.contains("--hidden-preview")) {window.makeKeyAndOrderFront(nil)}
-        if !CommandLine.arguments.contains("--ui-preview") {model.start()}
-        if CommandLine.arguments.contains("--ui-preview") {
+        if !preview {model.start()}
+        if preview {
             loadPreview()
         } else if CommandLine.arguments.contains("--native-smoke") {
             NativeSmoke.run(model:model,window:window){success in
@@ -232,40 +237,11 @@ import SwiftUI
         }
     }
     @objc private func about() {
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        paragraph.paragraphSpacing = 5
-        let body: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 12),
-            .foregroundColor: NSColor.secondaryLabelColor,
-            .paragraphStyle: paragraph
-        ]
-        let credits = NSMutableAttributedString()
-        func append(_ text: String, url: String? = nil) {
-            var attributes = body
-            if let url, let destination = URL(string: url) {
-                attributes[.link] = destination
-                attributes[.foregroundColor] = NSColor.linkColor
-            }
-            credits.append(NSAttributedString(string: text, attributes: attributes))
-        }
-        append("macOS 音乐下载与收藏\n开发者 · ")
-        append("ixiehao", url: "https://github.com/ixiehao")
-        append("\n")
-        append("GitHub", url: "https://github.com/ixiehao/chengwen")
-        append(" · ")
-        append("反馈", url: "https://github.com/ixiehao/chengwen/issues/new/choose")
-        append("\n搜索和下载连接所选音源，音频在本机保存。\n")
-        append("MIT 许可证", url: "https://github.com/ixiehao/chengwen/blob/main/LICENSE")
-        var options: [NSApplication.AboutPanelOptionKey: Any] = [.applicationName: "澄闻", .credits: credits]
-        if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
-            if version == Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
-                options[.version] = ""
-            }
-        } else {
-            options[.applicationVersion] = AppVersion.current
-        }
-        NSApp.orderFrontStandardAboutPanel(options: options)
+        guard !terminating else { return }
+        if aboutWindow == nil { aboutWindow = AboutWindow() }
+        aboutWindow?.appearance = window?.appearance
+        aboutWindow?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
     private func loadPreview() {
         func argument(_ key:String)->String? {

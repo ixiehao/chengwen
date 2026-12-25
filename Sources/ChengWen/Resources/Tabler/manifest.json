@@ -1,0 +1,129 @@
+{
+  "icons" : [
+    {
+      "name" : "alert-circle",
+      "png_sha256" : "29aeb4c8c653a04082d2efde079f87a29b00072d033882079471aa7c865b435c",
+      "svg_sha256" : "7aff9be6b14daf212f982513de43ad7784752c021995719d00006cad8a75bef0"
+    },
+    {
+      "name" : "check",
+      "png_sha256" : "9864f2706c140a2a6076d505d69ee59dc607a122e8d046ed8ae341bd9593b03d",
+      "svg_sha256" : "e206067a7d570997b5b3a7d30ab287c0b15a492787649a8b96dff8fad2862fbe"
+    },
+    {
+      "name" : "circle-check",
+      "png_sha256" : "7df82df1ccfd45178639578b0b76dfd89e4a6feb1747e1243defbbacdcb9e010",
+      "svg_sha256" : "c4cb2e026be5f4c217c3ff9b0ccefb9a26b7a135bc82eef28a8bead0cc02a958"
+    },
+    {
+      "name" : "clock",
+      "png_sha256" : "4b948ed090d8861350bf1c8a7de2807d86626740d68070835299eb4ce6c27120",
+      "svg_sha256" : "971b0b2d3b5b17ae240cd3aac1a09710ab680d8c41900f1a37a0e430994d7fda"
+    },
+    {
+      "name" : "copy",
+      "png_sha256" : "ec54196ceda3faaabb57f30356d57fba13224016b2e878b99acffc743a5fbf9f",
+      "svg_sha256" : "3a455a299db4ec939fd0473d15c81c1d3f30f65dec81a7de816317c989b06073"
+    },
+    {
+      "name" : "disc",
+      "png_sha256" : "3559bdbbe2955459cf1613f7a1965ccf9af756981d22df55ee9b0b4c14acfb0e",
+      "svg_sha256" : "43ec9c2ff25ae3509c6725537329e247a3a8576e8b9b0205a6f51e6ddcd37b39"
+    },
+    {
+      "name" : "download",
+      "png_sha256" : "e836ff8db837b6d26c6c94c0f384a3d6d1762ccd29c500e40c192f2ea7f7fa2a",
+      "svg_sha256" : "c13f6f9cf87deee99e331622169efd59cd764b376994540347e50d6bb5e2e0ef"
+    },
+    {
+      "name" : "external-link",
+      "png_sha256" : "d7e237b2ac49d7aba315e5ea0ab2878a144728f3aea6e065b31d0e718c92204b",
+      "svg_sha256" : "95de8d4e3e77d34b39a94e157ff26b5a860015c6ce3056794f63dd3a55805bbc"
+    },
+    {
+      "name" : "file-search",
+      "png_sha256" : "1dc6ec1d51c5499d7fdb9f1c00aedd4fdcc8357700c147c43ef16b08493d0ef6",
+      "svg_sha256" : "e322405d23a4d635d48ed803ce15ae7c85569d986d13d1a5acbdddfef1c6d5d0"
+    },
+    {
+      "name" : "folder-open",
+      "png_sha256" : "f0a149ae0e89e7facdd7f3921433ceaeb93aacd3717ab2ee41044754ba201bb2",
+      "svg_sha256" : "eed6d7ccbb5452986fa4f1083cc8d1afdee8f49a68af5c875f0689cdf5fb93a4"
+    },
+    {
+      "name" : "folder-search",
+      "png_sha256" : "b4055ec5bf6fb308b97771944e7a51fbbb6876f31d54678691d97b56c591094e",
+      "svg_sha256" : "d3717f3cf6317c7705630d2a365b76788d3d2406c4b287ad621aacbdc7c11850"
+    },
+    {
+      "name" : "folder",
+      "png_sha256" : "53c3229573cb3ac97753f61e22c3463141d9008b47cd2c8999d6ea944520cfde",
+      "svg_sha256" : "acdf398775addb8104673e5a8ef29d01d40184c6a5b3c62a93f10309cf9ef253"
+    },
+    {
+      "name" : "headphones",
+      "png_sha256" : "e725266552157315e25119c47b255eee9c8fbd02a788026137b46850e1fc724b",
+      "svg_sha256" : "3ad34acfba12316c3fd9e7930b344522e135d18089d86d798ad55198920b3f22"
+    },
+    {
+      "name" : "info-circle",
+      "png_sha256" : "02295d82430b016783c70f050d67c38f62ed5fcf960d0c058c3d3d0734603901",
+      "svg_sha256" : "48b7dddf34a6b87e93843a42b14781ce01794cf69274c458249ed8bfc01b6e4d"
+    },
+    {
+      "name" : "loader-2",
+      "png_sha256" : "c2c8691258d43c8165c662c33109a2a76d54788dd9bb962af3bf71504228d548",
+      "svg_sha256" : "82639ca5a04efc951caef3d274c9e302f1c09dcdaa9a1b8e094c16890bfd1d41"
+    },
+    {
+      "name" : "lock",
+      "png_sha256" : "af419f496d9b0359f9804b597e5d2ae0163f5cdf0a06158cf04115d2069c8157",
+      "svg_sha256" : "407856048124fdd63239f75a3640ca8f20a9acbc1f49cac9de0bcdb1cb42ec5f"
+    },
+    {
+      "name" : "music",
+      "png_sha256" : "bc0ee400bdd0c3886461ba5817d96f4deff9d58bad8df6a554a5824bf860ea81",
+      "svg_sha256" : "afd2fe98e580e1d4e9bf45d88165894b0e683e9141f63c312585d778b73d02c5"
+    },
+    {
+      "name" : "refresh",
+      "png_sha256" : "8b30e8398f08646893c65479c8a83b5ca654ccc229768a5315e223a17644c773",
+      "svg_sha256" : "9dd8ab8cac268489501cbb0a106d93cc3f367add493d20c47ec1e1d9804c760a"
+    },
+    {
+      "name" : "search",
+      "png_sha256" : "9caef7635a136720b9bf110d41575c6146df2d51865efc753d83987e228355ac",
+      "svg_sha256" : "3dd53b9606283dfa0adcb0b10a7d9a4432369d4bebcfacf67f80fbe358381c34"
+    },
+    {
+      "name" : "settings",
+      "png_sha256" : "f6378ec132fba993483e165070b42b0580f7814e81dd330cc5e0ab17d5d3661c",
+      "svg_sha256" : "ef9cf42d822c00b4fad5bc5eeceddd4e1ec3774bb7ddd09891d0fba274bc3e95"
+    },
+    {
+      "name" : "shield-lock",
+      "png_sha256" : "a069d5bad35d1d497d3ce62a144617a8eea622597558cb468697f31f714116fc",
+      "svg_sha256" : "9fc37c3b11a297a81371652d89407b2bd19c17dfdffe0ff500d3426d96236d13"
+    },
+    {
+      "name" : "tool",
+      "png_sha256" : "41e69715d6c664588f0dca1b86a497bc02916df36fa6f901fd37df0952eb7a40",
+      "svg_sha256" : "f812b6a05026dd0b242533272ff99f3e05eab6fc647063d8a322707c25558e6e"
+    },
+    {
+      "name" : "user",
+      "png_sha256" : "0aac28481a39b86376ad18b1e520b755a7480c0a0c719874e97867060d0d76f8",
+      "svg_sha256" : "63554429f551522ea578a9bf72d1d350bd0ffdb8ede3af92a05e92d71cab6b9c"
+    },
+    {
+      "name" : "x",
+      "png_sha256" : "41567ed51be4660ad72cc83b80a3db4a05aaf7671829a9b4ba0bad97368a4c71",
+      "svg_sha256" : "9350785360414c39450c3505f17d1745e55a7534edace8548e30cf49e3727d43"
+    }
+  ],
+  "license" : "MIT",
+  "source" : "https:\/\/github.com\/tabler\/tabler-icons\/tree\/39628b9e7bed71aa7a75afb565faeadc6ce9c272\/icons\/outline",
+  "source_commit" : "39628b9e7bed71aa7a75afb565faeadc6ce9c272",
+  "style" : "Outline",
+  "version" : "3.57.0"
+}

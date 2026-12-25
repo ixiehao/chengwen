@@ -19,6 +19,16 @@ def verify_tracked_files(allowed, root=ROOT):
         return {"git_tracking_check": "skipped: project is not the Git top-level"}
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode("utf-8").split("\0")
     tracked = {name for name in tracked if name}
+    # Only tolerate removal of previously committed public icon resources.
+    # A force-added private file still exists in the index after unlink(), so
+    # a missing working-tree file must not bypass this gate.
+    head = subprocess.run(["git", "ls-tree", "-r", "--name-only", "-z", "HEAD"], cwd=root,
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    committed = set(head.stdout.decode("utf-8").split("\0")) if head.returncode == 0 else set()
+    removed_icons = {name for name in tracked & committed
+                     if Path(name).parent.as_posix() == "Sources/ChengWen/Resources/Tabler" and name.endswith(".png")
+                     and not (root / name).exists() and not (root / name).is_symlink()}
+    tracked -= removed_icons
     unexpected = sorted(tracked - set(allowed))
     if unexpected:
         # Report paths only: never print possibly sensitive tracked contents.

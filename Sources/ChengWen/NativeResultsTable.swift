@@ -497,7 +497,7 @@ private final class NativeResultActionsCell: NSTableCellView {
     var onDownload: (() -> Void)?
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
-        probe.image = nativeControlImage("activity", size: 12)
+        probe.image = nativeControlImage("file-search", size: 12)
         download.image = nativeControlImage("download", size: 12)
         for button in [probe, download] {
             button.controlSize = .small

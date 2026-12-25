@@ -31,14 +31,9 @@ jobs:
           uname -m
       - name: Verify licenses, host tests, native tests and both Release targets
         run: |
-          set -o pipefail
-          python3 scripts/validate.py 2>&1 | tee "$RUNNER_TEMP/chengwen-validation.log"
-      # Official actions/upload-artifact v6 tag resolved and pinned on 2026-11-06.
-      - name: Keep failed validation log
-        if: failure()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: chengwen-validation-log
-          path: ${{ runner.temp }}/chengwen-validation.log
-          retention-days: 7
-          if-no-files-found: warn
+          if python3 scripts/validate.py > "$RUNNER_TEMP/chengwen-validation.log" 2>&1; then
+            echo "Validation passed: licenses, public source, host tests, Swift tests, both Release targets and relocated source build."
+          else
+            echo "::error::Validation failed. Reproduce this commit with python3 scripts/validate.py in a controlled environment; full logs are not published."
+            exit 1
+          fi

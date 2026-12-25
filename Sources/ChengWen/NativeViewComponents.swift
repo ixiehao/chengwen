@@ -24,10 +24,10 @@ struct NativeSettingsGroup<Content: View>: View {
         switch title {
         case "下载与保存": return "download"
         case "搜索与任务": return "search"
-        case "访问方式": return "download"
+        case "访问方式": return "shield-lock"
         case "音乐账号": return "user"
-        case "工具状态": return "activity"
-        case "安装音频工具": return "adjustments-horizontal"
+        case "工具状态": return "tool"
+        case "安装音频工具": return "tool"
         default: return "info-circle"
         }
     }
