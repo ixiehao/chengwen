@@ -586,3 +586,19 @@ def test_cleanup_retries_denied_group_probe_instead_of_abandoning_cleanup(monkey
     monkeypatch.setattr(build_support.time, "sleep", lambda _: None)
     build_support.terminate_process_group(SyntheticProcess())
     assert calls == [signal.SIGTERM, 0, 0, "reaped"]
+
+
+def test_ci_failure_summary_omits_raw_values_and_private_paths(tmp_path):
+    from scripts.validate import summarize_failure
+    log = tmp_path / "controlled.log"
+    marker = "SYNTHETIC_PRIVATE_MARKER"
+    log.write_text("Validation stage: swift-tests\n"
+                   "Test Case '-[ChengWenTests.TablerResourceTests testIconControlsRenderInLightAndDarkAppearances]' failed (0.1 seconds).\n"
+                   "/Users/synthetic-owner/project/Tests/ChengWenTests/TablerResourceTests.swift:30: error: " + marker + "\n"
+                   "/private/unrelated.swift:7: error: " + marker + "\n")
+    result = summarize_failure(log)
+    assert result["failed_stage"] == "swift-tests"
+    assert result["failed_tests"] == ["testIconControlsRenderInLightAndDarkAppearances"]
+    assert result["source_locations"] == [{"file": "Tests/ChengWenTests/TablerResourceTests.swift", "line": 30}]
+    text = json.dumps(result)
+    assert marker not in text and "synthetic-owner" not in text and "unrelated.swift" not in text

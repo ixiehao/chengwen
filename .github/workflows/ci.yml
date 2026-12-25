@@ -34,6 +34,7 @@ jobs:
           if python3 scripts/validate.py > "$RUNNER_TEMP/chengwen-validation.log" 2>&1; then
             echo "Validation passed: licenses, public source, host tests, Swift tests, both Release targets and relocated source build."
           else
+            python3 scripts/validate.py --summarize-log "$RUNNER_TEMP/chengwen-validation.log"
             echo "::error::Validation failed. Reproduce this commit with python3 scripts/validate.py in a controlled environment; full logs are not published."
             exit 1
           fi
