@@ -15,7 +15,8 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: macos-15
+    # Pin the host architecture; both Release targets are checked below.
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       # Official actions/checkout v6 tag resolved and pinned on 2026-11-06.
