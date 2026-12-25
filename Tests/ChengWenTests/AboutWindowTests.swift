@@ -29,6 +29,27 @@ final class AboutWindowTests: XCTestCase {
         }
     }
 
+    func testResourceLookupSupportsFlatAndStructuredSwiftPMBundles() throws {
+        for layout in ["Resources", "Contents/Resources", "Contents/Resources/Resources"] {
+            let root = FileManager.default.temporaryDirectory.appendingPathComponent("chengwen-resources-" + UUID().uuidString + ".bundle")
+            defer { try? FileManager.default.removeItem(at: root) }
+            let resources = root.appendingPathComponent(layout)
+            try FileManager.default.createDirectory(at: resources.appendingPathComponent("Tabler"), withIntermediateDirectories: true)
+            let contents = layout.hasPrefix("Contents/") ? root.appendingPathComponent("Contents") : root
+            let info = ["CFBundleIdentifier": "local.chengwen.resource-test", "CFBundlePackageType": "BNDL"]
+            try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
+                .write(to: contents.appendingPathComponent("Info.plist"))
+            let file = resources.appendingPathComponent("Tabler/manifest.json")
+            try Data("synthetic resource".utf8).write(to: file)
+            let bundle = try XCTUnwrap(Bundle(url: root))
+            XCTAssertEqual(try XCTUnwrap(PackagedResources.url("Tabler/manifest.json", in: bundle)).standardizedFileURL,
+                           file.standardizedFileURL)
+            XCTAssertNil(PackagedResources.url("Tabler/missing.png", in: bundle))
+            XCTAssertNil(PackagedResources.url("../Info.plist", in: bundle))
+            XCTAssertNil(PackagedResources.url("/Info.plist", in: bundle))
+        }
+    }
+
     func testOfflineLicensesMatchProjectAndUpstreamNotices() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let document = AboutLicenses.text()

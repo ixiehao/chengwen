@@ -20,7 +20,7 @@ final class TablerResourceTests: XCTestCase {
     }
 
     private func catalogue() throws -> (URL, Manifest) {
-        let directory = try XCTUnwrap(Bundle.module.resourceURL).appendingPathComponent("Resources/Tabler")
+        let directory = try XCTUnwrap(PackagedResources.url("Tabler/manifest.json")).deletingLastPathComponent()
         let data = try Data(contentsOf: directory.appendingPathComponent("manifest.json"))
         return (directory, try JSONDecoder().decode(Manifest.self, from: data))
     }

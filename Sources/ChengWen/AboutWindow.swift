@@ -42,7 +42,7 @@ enum AboutLicenses {
 
     static func text() -> String {
         let sections = notices.map { notice in
-            let url = Bundle.module.resourceURL?.appendingPathComponent("Resources/Licenses/" + notice.file)
+            let url = PackagedResources.url("Licenses/" + notice.file)
             guard let url, let text = try? String(contentsOf: url, encoding: .utf8) else {
                 return notice.title + "\n\n未能读取随包许可文件 \(notice.file)。请检查应用是否完整。"
             }
