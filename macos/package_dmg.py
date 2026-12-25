@@ -34,7 +34,7 @@ NATIVE_BUILD_FILES = ("package_dmg.py", "build_support.py", "native_package_smok
 NOTICE_FILES = ("README.md", "dependencies.json", "tabler-icons-LICENSE.txt", "TuneWeave-MIT.txt", "Listen1-MIT.txt")
 PUBLIC_ROOT_FILES = ("LICENSE", "README.md", "CONTRIBUTING.md", "PRIVACY.md", "SECURITY.md", "CHANGELOG.md", ".gitignore", "dev-requirements.txt", "Package.swift", "启动澄闻.command")
 PUBLIC_DOCS = ("README.md", "DEVELOPMENT.md", "PACKAGING.md", "VALIDATION.md", "ACCOUNT_INTEGRATION.md", "AUDIO_TOOLS.md", "FAILURE_DIAGNOSTICS.md", "MONTEREY.md", "QA_DETAILS.md", "SOURCE_ADAPTERS.md", "UI_DESIGN.md", "BRANDING.md")
-PUBLIC_SCRIPTS = ("validate.py", "export_source.py", "verify_public_source.py")
+PUBLIC_SCRIPTS = ("validate.py", "export_source.py", "verify_public_source.py", "prepare_ci_tools.py")
 PUBLIC_GITHUB_FILES = (".github/workflows/ci.yml", ".github/ISSUE_TEMPLATE/config.yml")
 
 

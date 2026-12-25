@@ -602,3 +602,41 @@ def test_ci_failure_summary_omits_raw_values_and_private_paths(tmp_path):
     assert result["source_locations"] == [{"file": "Tests/ChengWenTests/TablerResourceTests.swift", "line": 30}]
     text = json.dumps(result)
     assert marker not in text and "synthetic-owner" not in text and "unrelated.swift" not in text
+
+
+def test_ci_audio_archive_requires_pinned_digest_before_writing(tmp_path):
+    from scripts.prepare_ci_tools import install_archive
+    archive = tmp_path / "audio.zip"
+    with zipfile.ZipFile(archive, "w") as contents:
+        contents.writestr("ffmpeg", b"synthetic executable")
+    with pytest.raises(RuntimeError, match="SHA-256"):
+        install_archive(archive, "0" * 64, "ffmpeg", tmp_path)
+    assert not (tmp_path / "ffmpeg").exists()
+
+
+def test_ci_audio_archive_rejects_extra_paths_and_symlinks(tmp_path):
+    from scripts.prepare_ci_tools import install_archive
+    for extra in (True, False):
+        archive = tmp_path / ("extra.zip" if extra else "symlink.zip")
+        with zipfile.ZipFile(archive, "w") as contents:
+            entry = zipfile.ZipInfo("ffmpeg")
+            entry.external_attr = (0o100755 if extra else 0o120777) << 16
+            contents.writestr(entry, b"synthetic executable")
+            if extra:
+                contents.writestr("../escaped", b"must never be extracted")
+        with pytest.raises(RuntimeError, match="archive member"):
+            install_archive(archive, hashlib.sha256(archive.read_bytes()).hexdigest(), "ffmpeg", tmp_path)
+    assert not (tmp_path / "ffmpeg").exists()
+    assert not (tmp_path.parent / "escaped").exists()
+
+
+def test_ci_audio_archive_installs_only_verified_executable(tmp_path):
+    from scripts.prepare_ci_tools import install_archive
+    archive = tmp_path / "audio.zip"
+    with zipfile.ZipFile(archive, "w") as contents:
+        contents.writestr("ffmpeg", b"synthetic executable")
+    destination = install_archive(archive, hashlib.sha256(archive.read_bytes()).hexdigest(), "ffmpeg", tmp_path)
+    assert destination.read_bytes() == b"synthetic executable"
+    assert destination.stat().st_mode & 0o777 == 0o755
+    with pytest.raises(FileExistsError):
+        install_archive(archive, hashlib.sha256(archive.read_bytes()).hexdigest(), "ffmpeg", tmp_path)
