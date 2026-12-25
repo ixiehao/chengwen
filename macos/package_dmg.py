@@ -56,7 +56,7 @@ def installer_paths(output, version, architecture):
 def source_files():
     """Buildable native source, text docs, build scripts and notices.
 
-    Only the reviewed synthetic product screenshot and public validation
+    Only the reviewed synthetic product imagery and public validation
     summaries are included; private screenshots and history remain local.
     """
     names = list(PUBLIC_ROOT_FILES) + ["澄闻.app/Contents/Info.plist", "澄闻.app/Contents/MacOS/ChengWen", "澄闻.app/Contents/Resources/AppIcon.icns", *PUBLIC_GITHUB_FILES]
@@ -65,7 +65,7 @@ def source_files():
     names += ["scripts/" + name for name in PUBLIC_SCRIPTS]
     names += ["tools/build-brand-icon.swift", "tools/export-tabler.swift"]
     names += ["Assets/Brand/ChengWen.svg", "Assets/Brand/ChengWen.png"]
-    names += ["docs/screenshot.png"]
+    names += ["docs/screenshot.png", "docs/promotion/chengwen-overview-zh.webp"]
     files = [ROOT / name for name in names if (ROOT / name).is_file()]
     for folder in ("Sources", "Tests"):
         files += [p for p in (ROOT / folder).rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store" and p.suffix not in {".pyc", ".pyo"}]
@@ -90,7 +90,7 @@ def release_info():
 
 
 def validate_public_source():
-    required = set(PUBLIC_ROOT_FILES) | set(PUBLIC_GITHUB_FILES) | {"Sources/ChengWen/Resources/Version.json", "Tests/test_packaging.py", "docs/screenshot.png"}
+    required = set(PUBLIC_ROOT_FILES) | set(PUBLIC_GITHUB_FILES) | {"Sources/ChengWen/Resources/Version.json", "Tests/test_packaging.py", "docs/screenshot.png", "docs/promotion/chengwen-overview-zh.webp"}
     required |= {"scripts/" + name for name in PUBLIC_SCRIPTS}
     required |= {"macos/" + name for name in NATIVE_BUILD_FILES}
     required |= {"docs/" + name for name in PUBLIC_DOCS}

@@ -1,5 +1,7 @@
 # 澄闻
 
+<p align="center"><img src="docs/promotion/chengwen-overview-zh.webp" width="790" alt="澄闻 — 找到喜欢的音乐 收藏授权曲目 搜索受支持的音乐服务，保存有权使用的曲目与歌词。"></p>
+
 **macOS 音乐下载与收藏**
 
 **0.9.6** · [Apple 芯片（arm64）](https://github.com/ixiehao/chengwen/releases/download/v0.9.6/chengwen-0.9.6-arm64.dmg) · [Intel（x86_64）](https://github.com/ixiehao/chengwen/releases/download/v0.9.6/chengwen-0.9.6-x86_64.dmg)
