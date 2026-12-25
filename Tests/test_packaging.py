@@ -217,6 +217,7 @@ def test_public_export_manifest_describes_actual_archived_bytes(tmp_path):
     with zipfile.ZipFile(archive) as source:
         assert "澄闻/LICENSE" in source.namelist()
         assert "澄闻/docs/screenshot.png" in source.namelist()
+        assert "澄闻/docs/promotion/chengwen-overview-zh.webp" in source.namelist()
         for record in manifest["files"]:
             assert hashlib.sha256(source.read("澄闻/" + record["path"])).hexdigest() == record["sha256"]
 
