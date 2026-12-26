@@ -32,6 +32,18 @@ python3 scripts/verify_public_source.py
 
 原生窗口测试使用合成数据和隔离存储，部分用例需要 macOS 窗口服务；不用真实会员账号、浏览器会话或私有音乐验证。测试失败保留失败证据并修复，不删除断言来获得通过。真实平台可用性、会员授权与 macOS 12/物理 Intel 需要另做获授权的人工验证。
 
+### Rosetta 界面回归
+
+在 Apple Silicon 上验证 Intel 测试包时，直接启动目标架构的 XCTest runner：
+
+```sh
+swift build --build-tests --arch x86_64 --scratch-path .build-native-rosetta
+chengwen_rosetta_bin="$(swift build --arch x86_64 --scratch-path .build-native-rosetta --show-bin-path)"
+arch -x86_64 "$(xcrun --find xctest)" "$chengwen_rosetta_bin/ChengWenTests.xctest"
+```
+
+截图由被测进程绘制。测试中的 OCR 在原生进程内运行；检测到 Rosetta 时，通过 `xcrun swiftc` 为当前主机编译原生辅助进程，读取相同 PNG 并返回候选文字和归一化坐标。调用方核验截图 SHA-256、尺寸与辅助进程架构，再执行原有布局及点击断言。预期文字未识别、识别失败或结果不匹配均会使界面测试失败。辅助进程与截图在每个测试会话结束时清理。
+
 ## 公开源码与协作
 
 `Sources/`、`Tests/` 的大小写是接口的一部分；测试目标在 manifest 中明确指定 `Tests/ChengWenTests`。不复制整个工作目录公开：
