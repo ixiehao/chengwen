@@ -604,39 +604,52 @@ def test_ci_failure_summary_omits_raw_values_and_private_paths(tmp_path):
     assert marker not in text and "synthetic-owner" not in text and "unrelated.swift" not in text
 
 
-def test_ci_audio_archive_requires_pinned_digest_before_writing(tmp_path):
-    from scripts.prepare_ci_tools import install_archive
-    archive = tmp_path / "audio.zip"
-    with zipfile.ZipFile(archive, "w") as contents:
-        contents.writestr("ffmpeg", b"synthetic executable")
+def _ci_source_archive(path, members):
+    import io
+    import tarfile
+    with tarfile.open(path, "w:gz") as archive:
+        for name, payload, kind in members:
+            entry = tarfile.TarInfo(name)
+            entry.type = kind
+            entry.mode = 0o755
+            entry.size = len(payload)
+            archive.addfile(entry, io.BytesIO(payload))
+
+
+def test_ci_audio_source_requires_pinned_digest_before_writing(tmp_path):
+    import tarfile
+    from scripts.prepare_ci_tools import extract_source
+    archive = tmp_path / "source.tar.gz"
+    _ci_source_archive(archive, [("source/configure", b"synthetic source", tarfile.REGTYPE)])
     with pytest.raises(RuntimeError, match="SHA-256"):
-        install_archive(archive, "0" * 64, "ffmpeg", tmp_path)
-    assert not (tmp_path / "ffmpeg").exists()
+        extract_source(archive, "0" * 64, "source", tmp_path)
+    assert not (tmp_path / "source").exists()
 
 
-def test_ci_audio_archive_rejects_extra_paths_and_symlinks(tmp_path):
-    from scripts.prepare_ci_tools import install_archive
-    for extra in (True, False):
-        archive = tmp_path / ("extra.zip" if extra else "symlink.zip")
-        with zipfile.ZipFile(archive, "w") as contents:
-            entry = zipfile.ZipInfo("ffmpeg")
-            entry.external_attr = (0o100755 if extra else 0o120777) << 16
-            contents.writestr(entry, b"synthetic executable")
-            if extra:
-                contents.writestr("../escaped", b"must never be extracted")
+def test_ci_audio_source_rejects_escaped_paths_links_and_duplicates(tmp_path):
+    import tarfile
+    from scripts.prepare_ci_tools import extract_source
+    for index, (name, kind) in enumerate([
+            ("../escaped", tarfile.REGTYPE), ("/absolute", tarfile.REGTYPE),
+            ("other/configure", tarfile.REGTYPE), ("source/link", tarfile.SYMTYPE),
+            ("source/link", tarfile.LNKTYPE), ("source/configure", tarfile.REGTYPE)]):
+        archive = tmp_path / (str(index) + ".tar.gz")
+        _ci_source_archive(archive, [("source/configure", b"source", tarfile.REGTYPE),
+                                     (name, b"invalid member", kind)])
         with pytest.raises(RuntimeError, match="archive member"):
-            install_archive(archive, hashlib.sha256(archive.read_bytes()).hexdigest(), "ffmpeg", tmp_path)
-    assert not (tmp_path / "ffmpeg").exists()
+            extract_source(archive, hashlib.sha256(archive.read_bytes()).hexdigest(), "source", tmp_path)
+    assert not (tmp_path / "source").exists()
     assert not (tmp_path.parent / "escaped").exists()
 
 
-def test_ci_audio_archive_installs_only_verified_executable(tmp_path):
-    from scripts.prepare_ci_tools import install_archive
-    archive = tmp_path / "audio.zip"
-    with zipfile.ZipFile(archive, "w") as contents:
-        contents.writestr("ffmpeg", b"synthetic executable")
-    destination = install_archive(archive, hashlib.sha256(archive.read_bytes()).hexdigest(), "ffmpeg", tmp_path)
-    assert destination.read_bytes() == b"synthetic executable"
-    assert destination.stat().st_mode & 0o777 == 0o755
+def test_ci_audio_source_extracts_verified_files_without_overwriting(tmp_path):
+    import tarfile
+    from scripts.prepare_ci_tools import extract_source
+    archive = tmp_path / "source.tar.gz"
+    _ci_source_archive(archive, [("source/configure", b"synthetic source", tarfile.REGTYPE)])
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    root = extract_source(archive, digest, "source", tmp_path)
+    assert (root / "configure").read_bytes() == b"synthetic source"
+    assert (root / "configure").stat().st_mode & 0o777 == 0o755
     with pytest.raises(FileExistsError):
-        install_archive(archive, hashlib.sha256(archive.read_bytes()).hexdigest(), "ffmpeg", tmp_path)
+        extract_source(archive, digest, "source", tmp_path)

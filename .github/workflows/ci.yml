@@ -17,7 +17,7 @@ jobs:
   verify:
     # Pin the host architecture; both Release targets are checked below.
     runs-on: macos-15-intel
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       # Official actions/checkout v6 tag resolved and pinned on 2026-11-06.
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -29,8 +29,8 @@ jobs:
           "$RUNNER_TEMP/chengwen-uv/bin/python" -m pip install uv==0.12.0
           echo "$RUNNER_TEMP/chengwen-uv/bin" >> "$GITHUB_PATH"
           uname -m
-      - name: Prepare hash-pinned CI audio tools
-        timeout-minutes: 12
+      - name: Build hash-pinned CI audio tools
+        timeout-minutes: 20
         run: python3 scripts/prepare_ci_tools.py
       - name: Verify licenses, host tests, native tests and both Release targets
         run: |
