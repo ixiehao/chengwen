@@ -4,9 +4,9 @@
 
 ```sh
 python3 scripts/validate.py
-python3 macos/package_dmg.py --preflight --output-dir dist/native/0.9.6-build908
-python3 macos/package_dmg.py --output-dir dist/native/0.9.6-build908
-(cd dist/native/0.9.6-build908 && shasum -a 256 -c ./*.dmg.sha256)
+python3 macos/package_dmg.py --preflight --output-dir dist/native/0.9.7-build909
+python3 macos/package_dmg.py --output-dir dist/native/0.9.7-build909
+(cd dist/native/0.9.7-build909 && shasum -a 256 -c ./*.dmg.sha256)
 ```
 
 默认生成 Apple 芯片（`arm64`）和 Intel（`x86_64`）两包。可用 `--architecture arm64` 或 `--architecture x86_64` 单独构建。DMG 文件名为 `chengwen-<版本>-<架构>.dmg`，本地与 GitHub Release 使用相同的文件名。已有目标、校验文件、验证报告或悬空链接均拒绝覆盖。`--preflight` 检查源码、工具和产物冲突。`--skip-build` 只复用本脚本记录且源码、工具链、可执行文件与资源均匹配的构建。

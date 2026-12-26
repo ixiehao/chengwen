@@ -2,7 +2,7 @@
 
 ## 版本记录
 
-0.9.6 build 908 的验证覆盖菜单、更新入口、依赖说明、公开源码和许可、原生控件、下载状态与音频完整性。对应源码的自动检查结果见 [GitHub Actions](https://github.com/ixiehao/chengwen/actions)，安装包与校验值见 [Releases](https://github.com/ixiehao/chengwen/releases)。公开 CI 只报告验证结果，完整日志及逐轮数据保存在受控位置。
+0.9.7 build 909 的验证覆盖关于窗口、版本复制与离线许可、操作图标、资源读取、Rosetta 界面回归、下载状态与音频完整性。对应源码的自动检查结果见 [GitHub Actions](https://github.com/ixiehao/chengwen/actions)，安装包与校验值见 [Releases](https://github.com/ixiehao/chengwen/releases)。公开 CI 只报告验证结果，完整日志及逐轮数据保存在受控位置。
 
 历史匿名样本见 [0.8.0 摘要](backend-validation/native-080-anonymous.json)和 [0.7.0 摘要](backend-validation/native-070-anonymous.json)。它们是当时每源一个样本的结果，不能推断当前全曲库、会员歌曲或长期下载成功率。
 
