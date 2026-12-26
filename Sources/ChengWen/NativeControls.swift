@@ -340,7 +340,7 @@ final class NativeIntegerControl: NSView {
 @MainActor func nativeControlImage(_ name: String, size: CGFloat) -> NSImage? {
     let key = "\(name):\(size)"
     if let image = NativeControlIconCache.images[key] { return image }
-    guard let url = Bundle.module.resourceURL?.appendingPathComponent("Resources/Tabler/\(name).png"),
+    guard let url = PackagedResources.url("Tabler/\(name).png"),
           let image = NSImage(contentsOf: url) else { return nil }
     image.size = NSSize(width: size, height: size)
     image.isTemplate = true

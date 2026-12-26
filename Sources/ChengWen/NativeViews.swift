@@ -138,7 +138,7 @@ struct NativeRootView: View {
             } label: {
                 HStack(spacing: 6) {
                     if model.isCheckingEnvironment { ProgressView().controlSize(.small).frame(width: 14, height: 14) }
-                    else { TablerIcon(name: "activity", size: 15) }
+                    else { TablerIcon(name: "tool", size: 15) }
                     Text("运行环境测试")
                 }
             }.buttonStyle(ReferenceButtonStyle()).help("检查下载与音频转换工具")
@@ -299,7 +299,7 @@ private struct NativeSearchPage: View {
                 Text("格式").font(.system(size: 12)).foregroundColor(.secondary)
                 NativeFormatPicker(selection: $model.settings.format, label: "下载音频格式", controlSize: .large)
                     .frame(width: 108, height: 34)
-                NativeFormButton(title: model.isProbing ? "正在测试…" : "预下载测试", icon: "activity", controlHeight: 34, action: model.probeSelected)
+                NativeFormButton(title: model.isProbing ? "正在测试…" : "预下载测试", icon: "file-search", controlHeight: 34, action: model.probeSelected)
                     .frame(width: 130, height: 34).disabled(model.selectedCount == 0 || model.isProbing)
                     .help("可选步骤：试读少量音频；无需先测试，可直接下载，完成后会校验整首。")
                 NativeFormButton(title: downloadTitle, icon: "download", primary: true, identifier: "download-selected", controlHeight: 34, action: model.downloadSelected)
@@ -585,7 +585,7 @@ struct NativeEnvironmentSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 9) {
-                TablerIcon(name: "activity", size: 19).foregroundColor(.accentColor)
+                TablerIcon(name: "tool", size: 19).foregroundColor(.accentColor)
                 Text("运行环境测试").font(.system(size: 20, weight: .semibold))
                 Spacer()
                 Button { model.showEnvironment = false } label: { TablerIcon(name: "x", size: 14).frame(width: 22, height: 22) }

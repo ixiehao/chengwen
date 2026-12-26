@@ -1,4 +1,5 @@
 import json
+import hashlib
 from pathlib import Path
 import struct
 import zipfile
@@ -73,6 +74,15 @@ def test_source_archive_excludes_builds_and_virtual_environments():
         assert not path.relative_to(Path(__file__).resolve().parent.parent).as_posix().startswith("chengwen/")
 
 
+def test_source_archive_excludes_generated_diagnostics_inside_tests(tmp_path, monkeypatch):
+    from macos import package_dmg
+    for name in ("Sources/App.swift", "Tests/Test.swift", "Tests/run.log", "Tests/temporary.zip", "Tests/Test.dSYM/Contents/Info.plist", "Tests/.local/trace.json"):
+        file = tmp_path / name; file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text("synthetic fixture")
+    monkeypatch.setattr(package_dmg, "ROOT", tmp_path)
+    assert {str(p.relative_to(tmp_path)) for p in package_dmg.source_files()} == {"Sources/App.swift", "Tests/Test.swift"}
+
+
 def test_source_changed_during_build_is_detected(tmp_path, monkeypatch):
     from macos import package_dmg
     source = tmp_path / "app.swift"
@@ -116,6 +126,7 @@ def minimal_native_app(tmp_path):
     bundle.mkdir(parents=True)
     (bundle / "music.png").write_bytes(b"synthetic icon")
     (bundle / "LICENSE").write_text("MIT License")
+    (bundle / "manifest.json").write_text(json.dumps({"version": "synthetic", "style": "Outline", "license": "MIT", "icons": [{"name": "music", "png_sha256": hashlib.sha256((bundle / "music.png").read_bytes()).hexdigest()}]}))
     (resources / "AppIcon.icns").write_bytes(b"synthetic icon")
     license_text = "MIT License\nCopyright (c) 2026 Synthetic contributors\nPermission is hereby granted"
     (resources / "LICENSE").write_text(license_text)
@@ -124,7 +135,12 @@ def minimal_native_app(tmp_path):
     notices.mkdir()
     for name in ("README.md", "tabler-icons-LICENSE.txt", "TuneWeave-MIT.txt", "Listen1-MIT.txt"):
         (notices / name).write_text("MIT License")
-    (notices / "dependencies.json").write_text(json.dumps([{"name": "Tabler", "license": "MIT"}, {"name": "TuneWeave", "license": "MIT"}, {"name": "Listen1", "license": "MIT"}]))
+    about_licenses = bundle.parent / "Licenses"
+    about_licenses.mkdir()
+    (about_licenses / "LICENSE").write_text(license_text)
+    for name in ("tabler-icons-LICENSE.txt", "TuneWeave-MIT.txt", "Listen1-MIT.txt"):
+        (about_licenses / name).write_text((notices / name).read_text())
+    (notices / "dependencies.json").write_text(json.dumps([{"name": "Tabler Icons", "version": "synthetic", "license": "MIT"}, {"name": "TuneWeave", "license": "MIT"}, {"name": "Listen1", "license": "MIT"}]))
     (resources / "Release.json").write_text(json.dumps({"version": "0.6.0", "build": "600", "pure_swift": True, "python_runtime": False, "backend": "Swift"}))
     with zipfile.ZipFile(resources / "澄闻-0.6.0-source.zip", "w") as archive:
         archive.writestr("澄闻/Package.swift", "synthetic package")
@@ -137,6 +153,43 @@ def minimal_native_app(tmp_path):
 
 def test_native_bundle_audit_accepts_minimal_native_resources(tmp_path):
     assert audit_native_contents(minimal_native_app(tmp_path), "0.6.0")["python_runtime"] is False
+
+
+def test_about_license_copies_match_authoritative_notices(tmp_path):
+    app = minimal_native_app(tmp_path)
+    license_file = app / "Contents/Resources/ChengWen_ChengWen.bundle/Resources/Licenses/TuneWeave-MIT.txt"
+    license_file.write_text("MIT License but an outdated or incomplete notice")
+    with pytest.raises(AssertionError, match="Offline About license differs"):
+        audit_native_contents(app, "0.6.0")
+
+
+@pytest.mark.parametrize("change", ["png", "license", "version", "unlisted"])
+def test_tabler_audit_rejects_unreviewed_or_inconsistent_resources(tmp_path, change):
+    app = minimal_native_app(tmp_path)
+    folder = app / "Contents/Resources/ChengWen_ChengWen.bundle/Resources/Tabler"
+    if change == "png":
+        (folder / "music.png").write_bytes(b"replaced icon")
+    elif change == "license":
+        (folder / "LICENSE").write_text("MIT License with a different attribution")
+    elif change == "version":
+        file = folder / "manifest.json"
+        record = json.loads(file.read_text()); record["version"] = "unreviewed"
+        file.write_text(json.dumps(record))
+    else:
+        (folder / "unlisted.png").write_bytes(b"unreviewed icon")
+    with pytest.raises(AssertionError, match="Tabler"):
+        audit_native_contents(app, "0.6.0")
+
+
+def test_public_qa_gate_rejects_per_sample_diagnostics():
+    from macos.verify_app import audit_public_qa_summary
+    original = json.loads((Path(__file__).resolve().parent.parent / "docs/backend-validation/native-080-anonymous.json").read_text())
+    audit_public_qa_summary(original, "synthetic summary")
+    record = json.loads(json.dumps(original))
+    record["results"][0]["sample_track"] = {"title": "synthetic private diagnostic"}
+    with pytest.raises(AssertionError, match="Raw QA sample fields") as failure:
+        audit_public_qa_summary(record, "synthetic summary")
+    assert "synthetic private diagnostic" not in str(failure.value)
 
 
 @pytest.mark.parametrize("extra", ["Engine/ChengWenEngine", "python3.12/libpython.dylib", "leftover.so", "Debug.dSYM/Info.plist"])
@@ -368,6 +421,21 @@ def test_git_public_gate_rejects_force_added_private_material(tmp_path):
     with pytest.raises(ValueError, match="维护记录/private.txt") as failure:
         verify_tracked_files({"public.txt"}, tmp_path)
     assert "synthetic private marker" not in str(failure.value)
+    private.unlink()
+    with pytest.raises(ValueError, match="维护记录/private.txt"):
+        verify_tracked_files({"public.txt"}, tmp_path)
+
+
+def test_git_public_gate_allows_removed_previously_committed_icons(tmp_path):
+    import subprocess
+    from scripts.verify_public_source import verify_tracked_files
+    subprocess.run(["git", "-c", "init.defaultBranch=main", "init", str(tmp_path)], check=True, capture_output=True)
+    file = tmp_path / "Sources/ChengWen/Resources/Tabler/obsolete.png"
+    file.parent.mkdir(parents=True); file.write_bytes(b"synthetic public icon")
+    subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+    subprocess.run(["git", "-c", "user.name=Synthetic", "-c", "user.email=synthetic@example.invalid", "commit", "-m", "Synthetic public fixture"], cwd=tmp_path, check=True, capture_output=True)
+    file.unlink()
+    assert verify_tracked_files(set(), tmp_path)["git_tracking_check"] == "passed"
 
 
 def test_git_public_gate_explicitly_marks_non_git_source(tmp_path):
@@ -518,3 +586,70 @@ def test_cleanup_retries_denied_group_probe_instead_of_abandoning_cleanup(monkey
     monkeypatch.setattr(build_support.time, "sleep", lambda _: None)
     build_support.terminate_process_group(SyntheticProcess())
     assert calls == [signal.SIGTERM, 0, 0, "reaped"]
+
+
+def test_ci_failure_summary_omits_raw_values_and_private_paths(tmp_path):
+    from scripts.validate import summarize_failure
+    log = tmp_path / "controlled.log"
+    marker = "SYNTHETIC_PRIVATE_MARKER"
+    log.write_text("Validation stage: swift-tests\n"
+                   "Test Case '-[ChengWenTests.TablerResourceTests testIconControlsRenderInLightAndDarkAppearances]' failed (0.1 seconds).\n"
+                   "/Users/synthetic-owner/project/Tests/ChengWenTests/TablerResourceTests.swift:30: error: " + marker + "\n"
+                   "/private/unrelated.swift:7: error: " + marker + "\n")
+    result = summarize_failure(log)
+    assert result["failed_stage"] == "swift-tests"
+    assert result["failed_tests"] == ["testIconControlsRenderInLightAndDarkAppearances"]
+    assert result["source_locations"] == [{"file": "Tests/ChengWenTests/TablerResourceTests.swift", "line": 30}]
+    text = json.dumps(result)
+    assert marker not in text and "synthetic-owner" not in text and "unrelated.swift" not in text
+
+
+def _ci_source_archive(path, members):
+    import io
+    import tarfile
+    with tarfile.open(path, "w:gz") as archive:
+        for name, payload, kind in members:
+            entry = tarfile.TarInfo(name)
+            entry.type = kind
+            entry.mode = 0o755
+            entry.size = len(payload)
+            archive.addfile(entry, io.BytesIO(payload))
+
+
+def test_ci_audio_source_requires_pinned_digest_before_writing(tmp_path):
+    import tarfile
+    from scripts.prepare_ci_tools import extract_source
+    archive = tmp_path / "source.tar.gz"
+    _ci_source_archive(archive, [("source/configure", b"synthetic source", tarfile.REGTYPE)])
+    with pytest.raises(RuntimeError, match="SHA-256"):
+        extract_source(archive, "0" * 64, "source", tmp_path)
+    assert not (tmp_path / "source").exists()
+
+
+def test_ci_audio_source_rejects_escaped_paths_links_and_duplicates(tmp_path):
+    import tarfile
+    from scripts.prepare_ci_tools import extract_source
+    for index, (name, kind) in enumerate([
+            ("../escaped", tarfile.REGTYPE), ("/absolute", tarfile.REGTYPE),
+            ("other/configure", tarfile.REGTYPE), ("source/link", tarfile.SYMTYPE),
+            ("source/link", tarfile.LNKTYPE), ("source/configure", tarfile.REGTYPE)]):
+        archive = tmp_path / (str(index) + ".tar.gz")
+        _ci_source_archive(archive, [("source/configure", b"source", tarfile.REGTYPE),
+                                     (name, b"invalid member", kind)])
+        with pytest.raises(RuntimeError, match="archive member"):
+            extract_source(archive, hashlib.sha256(archive.read_bytes()).hexdigest(), "source", tmp_path)
+    assert not (tmp_path / "source").exists()
+    assert not (tmp_path.parent / "escaped").exists()
+
+
+def test_ci_audio_source_extracts_verified_files_without_overwriting(tmp_path):
+    import tarfile
+    from scripts.prepare_ci_tools import extract_source
+    archive = tmp_path / "source.tar.gz"
+    _ci_source_archive(archive, [("source/configure", b"synthetic source", tarfile.REGTYPE)])
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    root = extract_source(archive, digest, "source", tmp_path)
+    assert (root / "configure").read_bytes() == b"synthetic source"
+    assert (root / "configure").stat().st_mode & 0o777 == 0o755
+    with pytest.raises(FileExistsError):
+        extract_source(archive, digest, "source", tmp_path)

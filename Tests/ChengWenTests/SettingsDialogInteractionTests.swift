@@ -1,7 +1,6 @@
 import AppKit
 import SwiftUI
 import XCTest
-import Vision
 @testable import ChengWen
 
 private actor SettingsHealthGate {
@@ -194,6 +193,7 @@ final class SettingsDialogInteractionTests: XCTestCase {
     }
 
     @MainActor func testLongSavedPathCannotExpandRootWindowOrHideChangeButtonAfterNavigation() async throws {
+        let ocr = ScreenshotOCR(); defer { ocr.close() }
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("chengwen-long-path-layout-" + UUID().uuidString)
         let model = AppModel(storeURL: root, engine: BackendClient { _, _, _ in XCTFail("Path layout must not access accounts or issue requests"); return [:] })
         model.settings.directory = root.appendingPathComponent(String(repeating: "AudioCollection-", count: 6) + "Output").path
@@ -212,16 +212,15 @@ final class SettingsDialogInteractionTests: XCTestCase {
         XCTAssertLessThan(pathRect.maxX, 1080, "The read-only path must leave visible space for the change-folder action")
         let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
         host.cacheDisplay(in: host.bounds, to: bitmap)
-        let request = VNRecognizeTextRequest(); request.recognitionLevel = .accurate
-        request.recognitionLanguages = ["zh-Hans", "en-US"]; request.usesLanguageCorrection = false
-        try VNImageRequestHandler(cgImage: try XCTUnwrap(bitmap.cgImage), options: [:]).perform([request])
-        let match = try XCTUnwrap(request.results?.first { item in
-            item.topCandidates(3).contains { $0.string.contains("更改") }
-        }, "The actual settings bitmap must contain the change-folder button. Recognized: \((request.results ?? []).compactMap { $0.topCandidates(1).first?.string })")
+        let snapshotBounds = host.bounds
+        let observations = try await ocr.recognize(bitmap, languages: ["zh-Hans", "en-US"]).observations
+        let match = try XCTUnwrap(observations.first { item in
+            item.candidates.prefix(3).contains { $0.contains("更改") }
+        }, "The actual settings bitmap must contain the change-folder button. Recognized: \(observations.compactMap { $0.candidates.first })")
         let box = match.boundingBox
-        let text = NSRect(x: box.minX * host.bounds.width,
-                          y: (host.isFlipped ? 1 - box.maxY : box.minY) * host.bounds.height,
-                          width: box.width * host.bounds.width, height: box.height * host.bounds.height)
+        let text = NSRect(x: box.minX * snapshotBounds.width,
+                          y: (host.isFlipped ? 1 - box.maxY : box.minY) * snapshotBounds.height,
+                          width: box.width * snapshotBounds.width, height: box.height * snapshotBounds.height)
         XCTAssertGreaterThanOrEqual(text.minX, 0)
         XCTAssertLessThanOrEqual(text.maxX, 1080, "The change-folder action must stay inside the user's original window")
         let location = host.convert(NSPoint(x: text.midX, y: text.midY), to: nil)

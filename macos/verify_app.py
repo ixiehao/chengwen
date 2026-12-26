@@ -1,11 +1,44 @@
 """Read Mach-O load commands without executing either architecture."""
 import json
+import hashlib
 from pathlib import Path
 import plistlib
 import struct
 import subprocess
 import sys
 import zipfile
+
+
+def audit_tabler_resources(directory, version, license_text):
+    directory = Path(directory)
+    manifest = json.loads((directory / "manifest.json").read_text())
+    assert manifest.get("version") == version, "Tabler resource/dependency version mismatch"
+    assert manifest.get("license") == "MIT" and manifest.get("style") == "Outline", "Unexpected Tabler resource provenance"
+    assert (directory / "LICENSE").read_text() == license_text, "Tabler resource/license mismatch"
+    icons = manifest.get("icons", [])
+    names = [record["name"] for record in icons]
+    assert icons and len(set(names)) == len(names), "Missing or duplicate Tabler resources"
+    assert {p.name for p in directory.iterdir()} == {"LICENSE", "manifest.json", *(name + ".png" for name in names)}, "Unreviewed Tabler resources"
+    for record in icons:
+        name = record["name"]
+        assert name == Path(name).name and "/" not in name and "\\" not in name, "Unsafe Tabler resource name"
+        assert hashlib.sha256((directory / (name + ".png")).read_bytes()).hexdigest() == record["png_sha256"], "Tabler resource hash mismatch: " + name
+
+
+def audit_public_qa_summary(record, location):
+    """Public QA carries conclusions; detailed evidence stays in controlled storage."""
+    expected = {"schema", "version", "verified_date", "scope", "results", "limits"}
+    assert isinstance(record, dict) and set(record) == expected, "Raw or unknown QA fields: " + location
+    assert record["schema"] == "public-validation-summary-v1", "Unknown public QA schema: " + location
+    assert all(isinstance(record[k], str) for k in ("version", "verified_date", "scope")), "Invalid QA summary: " + location
+    assert isinstance(record["limits"], list) and all(isinstance(x, str) for x in record["limits"]), "Invalid QA limits: " + location
+    assert isinstance(record["results"], list), "Invalid QA results: " + location
+    sources = set()
+    for result in record["results"]:
+        assert set(result) == {"source", "search_sample_passed", "anonymous_complete_sample_passed"}, "Raw QA sample fields: " + location
+        assert result["source"] in {"netease", "kuwo", "kugou", "qq", "migu", "qianqian"} and result["source"] not in sources, "Invalid QA source: " + location
+        assert all(type(result[k]) is bool for k in ("search_sample_passed", "anonymous_complete_sample_passed")), "Invalid QA conclusion: " + location
+        sources.add(result["source"])
 
 
 def audit_native_contents(application, version):
@@ -44,8 +77,17 @@ def audit_native_contents(application, version):
     assert len(versions) == 1, "Missing or ambiguous bundled version resource"
     resource_version = json.loads(versions[0].read_text())
     assert resource_version.get("version") == version and str(resource_version.get("build")) == str(manifest.get("build")), "Resource/manifest version mismatch"
+    about_licenses = versions[0].parent / "Licenses"
+    expected_about_licenses = {"LICENSE": project_license}
+    expected_about_licenses.update({name: (notices / name).read_text() for name in
+                                   ("tabler-icons-LICENSE.txt", "TuneWeave-MIT.txt", "Listen1-MIT.txt")})
+    for name, text in expected_about_licenses.items():
+        assert (about_licenses / name).is_file(), f"Missing offline About license: {name}"
+        assert (about_licenses / name).read_text() == text, f"Offline About license differs: {name}"
     pngs = list(bundle.rglob("*.png"))
     assert pngs and any(p.name == "LICENSE" and p.parent.name == "Tabler" and "MIT License" in p.read_text() for p in bundle.rglob("LICENSE")), "Missing Tabler resources/license"
+    tabler = next(record for record in dependencies if record.get("name") == "Tabler Icons")
+    audit_tabler_resources(versions[0].parent / "Tabler", tabler["version"], (notices / "tabler-icons-LICENSE.txt").read_text())
     source = resources / f"澄闻-{version}-source.zip"
     with zipfile.ZipFile(source) as archive:
         names = archive.namelist()
@@ -59,6 +101,8 @@ def audit_native_contents(application, version):
             assert not any(part in {"维护记录", ".local", "cookies.txt", "YOUGET_PROBE.md", "youget-probe"} for part in parts), "Private or legacy materials in current source archive"
             assert not name.startswith(("澄闻/chengwen/", "澄闻/.venv/", "澄闻/requirements", "澄闻/uv.lock")), "Legacy engine source in native package"
             assert not any(part in {"__pycache__", ".build-release", "build", "dist"} or part.startswith(".build-") or part.endswith(".dSYM") for part in parts), "Build cache in source archive"
+            if name.startswith("澄闻/docs/backend-validation/"):
+                audit_public_qa_summary(json.loads(archive.read(name)), name)
     return {"pure_swift": True, "python_runtime": False, "tabler_pngs": len(pngs), "source_archive_bytes": source.stat().st_size}
 
 

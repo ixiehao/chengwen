@@ -33,7 +33,7 @@
 
 ## 匿名整首实测
 
-2026-11-03，0.8.0严格解码与HTTP边界修复后，六个来源各一个匿名整首样本复核通过。未登录、未发Cookie和账号引用，媒体只写临时目录，校验后删除。具体时长、字节数和核心文件SHA见[0.8.0脱敏结果](backend-validation/native-080-anonymous.json)，早期结果见[0.7.0历史记录](backend-validation/native-070-anonymous.json)。这是有限样本记录，不是全曲库成功率或VIP曲目可下载保证。
+2026-11-03，0.8.0 的六个来源各一个匿名整首样本复核通过。媒体只写临时目录，校验后删除。见[0.8.0 结果摘要](backend-validation/native-080-anonymous.json)和[0.7.0 历史摘要](backend-validation/native-070-anonymous.json)。逐曲诊断与原始数据保存在受控位置。这些历史有限样本不代表当前全曲库成功率或 VIP 曲目可下载保证。
 
 显式CLI复核入口（隔离目录，不打开UI、加载偏好或访问账号）：
 

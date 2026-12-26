@@ -1,7 +1,6 @@
 import AppKit
 import SwiftUI
 import WebKit
-import Vision
 import XCTest
 @testable import ChengWen
 
@@ -49,18 +48,16 @@ final class NativeWindowLayoutTests:XCTestCase {
         try XCTUnwrap(bitmap.representation(using:.png,properties:[:])).write(to:evidence.appendingPathComponent(name+".png"))
         return bitmap
     }
-    @MainActor private func renderedTextRect(_ text:String,in bitmap:NSBitmapImageRep,view:NSView)throws->NSRect {
-        let request=VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
-        request.recognitionLanguages=text.unicodeScalars.allSatisfy{$0.isASCII} ? ["en-US"]:["zh-Hans","en-US"]
-        request.usesLanguageCorrection=false
-        try VNImageRequestHandler(cgImage:try XCTUnwrap(bitmap.cgImage),options:[:]).perform([request])
-        let matches=(request.results ?? []).filter{observation in
-            observation.topCandidates(5).contains{$0.string.filter{!$0.isWhitespace}.localizedCaseInsensitiveContains(text)}
+    @MainActor private func renderedTextRect(_ text:String,in bitmap:NSBitmapImageRep,view:NSView,using ocr:ScreenshotOCR)async throws->NSRect {
+        let bounds = view.bounds, flipped = view.isFlipped
+        let languages = text.unicodeScalars.allSatisfy{$0.isASCII} ? ["en-US"] : ["zh-Hans","en-US"]
+        let observations = try await ocr.recognize(bitmap, languages: languages).observations
+        let matches=observations.filter{observation in
+            observation.candidates.contains{$0.filter{!$0.isWhitespace}.localizedCaseInsensitiveContains(text)}
         }
-        let match=try XCTUnwrap(matches.min{$0.boundingBox.minY<$1.boundingBox.minY},"Expected text was not recognized in the actual bitmap: \(text). Visible text: \((request.results ?? []).compactMap{$0.topCandidates(1).first?.string})")
+        let match=try XCTUnwrap(matches.min{$0.boundingBox.minY<$1.boundingBox.minY},"Expected text was not recognized in the actual bitmap: \(text). Visible text: \(observations.compactMap{$0.candidates.first})")
         let box=match.boundingBox
-        return NSRect(x:box.minX*view.bounds.width,y:(view.isFlipped ? 1-box.maxY:box.minY)*view.bounds.height,width:box.width*view.bounds.width,height:box.height*view.bounds.height)
+        return NSRect(x:box.minX*bounds.width,y:(flipped ? 1-box.maxY:box.minY)*bounds.height,width:box.width*bounds.width,height:box.height*bounds.height)
     }
     @MainActor private func event(_ characters:String,code:UInt16,window:NSWindow)throws->NSEvent {
         try XCTUnwrap(NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:[],timestamp:ProcessInfo.processInfo.systemUptime,windowNumber:window.windowNumber,context:nil,characters:characters,charactersIgnoringModifiers:characters,isARepeat:false,keyCode:code))
@@ -106,6 +103,7 @@ final class NativeWindowLayoutTests:XCTestCase {
         XCTAssertEqual(closed,1);XCTAssertFalse(window.isVisible)
     }
     @MainActor func testScrolledDownloadListPaintsRemainingOneToFourJobsAfterFilteringAndClearing()async throws {
+        let ocr = ScreenshotOCR(); defer { ocr.close() }
         let names=["Alpha","Bravo","Charlie","Delta"]
         for remaining in 1...4 {
             let root=FileManager.default.temporaryDirectory.appendingPathComponent("chengwen-download-viewport-"+UUID().uuidString)
@@ -142,7 +140,7 @@ final class NativeWindowLayoutTests:XCTestCase {
             try await eventually{table.numberOfRows==remaining}
             XCTAssertGreaterThan(table.rows(in:table.visibleRect).length,0)
             let activeBitmap=try snapshot(host,name:"download-filter-visible-\(remaining)")
-            _=try renderedTextRect("Visiblekeeper\(names[0])",in:activeBitmap,view:host)
+            _=try await renderedTextRect("Visiblekeeper\(names[0])",in:activeBitmap,view:host,using:ocr)
             let allFilter=try XCTUnwrap(views(host,NSButton.self).first{$0.accessibilityIdentifier()=="download-filter-all"})
             allFilter.performClick(nil);await settle(host)
             table.scrollRowToVisible(table.numberOfRows-1);await settle(host)
@@ -150,7 +148,7 @@ final class NativeWindowLayoutTests:XCTestCase {
             try await eventually{table.numberOfRows==remaining}
             XCTAssertGreaterThan(table.rows(in:table.visibleRect).length,0)
             let bitmap=try snapshot(host,name:"download-cleared-visible-\(remaining)")
-            for index in 0..<remaining{_=try renderedTextRect("Visiblekeeper\(names[index])",in:bitmap,view:host)}
+            for index in 0..<remaining{_=try await renderedTextRect("Visiblekeeper\(names[index])",in:bitmap,view:host,using:ocr)}
             XCTAssertEqual(model.activeJobCount,remaining)
             XCTAssertEqual(gate.calls.count,remaining,"Filtering/clearing must not restart or cancel native work")
             gate.release();try await eventually{model.completedJobCount==remaining}
@@ -158,6 +156,7 @@ final class NativeWindowLayoutTests:XCTestCase {
         }
     }
     @MainActor func testActualOwnedWebAccountViewFitsSmallWindowWithLongActivationErrorAndVisibleFooter()async throws {
+        let ocr = ScreenshotOCR(); defer { ocr.close() }
         var records:[[String:Any]]=[]
         for size in [NSSize(width:800,height:660),NSSize(width:900,height:700)] {
             let root=FileManager.default.temporaryDirectory.appendingPathComponent("chengwen-account-window-"+UUID().uuidString)
@@ -204,7 +203,7 @@ final class NativeWindowLayoutTests:XCTestCase {
             // SwiftUI does not expose its virtual AX children in a standalone
             // XCTest host. Inspect the actual rendered text rather than invent
             // button coordinates or changing the product for a test query.
-            let footerRect=try renderedTextRect("完成登录并连接",in:bitmap,view:host)
+            let footerRect=try await renderedTextRect("完成登录并连接",in:bitmap,view:host,using:ocr)
             let webRect=web.convert(web.bounds,to:host)
             records.append(["requested":NSStringFromSize(size),"actualHost":NSStringFromRect(host.bounds),"actualWindow":NSStringFromRect(window.frame),"web":NSStringFromRect(webRect),"footer":NSStringFromRect(footerRect)])
             XCTAssertGreaterThan(webRect.height,200)

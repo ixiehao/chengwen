@@ -32,6 +32,18 @@ python3 scripts/verify_public_source.py
 
 原生窗口测试使用合成数据和隔离存储，部分用例需要 macOS 窗口服务；不用真实会员账号、浏览器会话或私有音乐验证。测试失败保留失败证据并修复，不删除断言来获得通过。真实平台可用性、会员授权与 macOS 12/物理 Intel 需要另做获授权的人工验证。
 
+### Rosetta 界面回归
+
+在 Apple Silicon 上验证 Intel 测试包时，直接启动目标架构的 XCTest runner：
+
+```sh
+swift build --build-tests --arch x86_64 --scratch-path .build-native-rosetta
+chengwen_rosetta_bin="$(swift build --arch x86_64 --scratch-path .build-native-rosetta --show-bin-path)"
+arch -x86_64 "$(xcrun --find xctest)" "$chengwen_rosetta_bin/ChengWenTests.xctest"
+```
+
+截图由被测进程绘制。测试中的 OCR 在原生进程内运行；检测到 Rosetta 时，通过 `xcrun swiftc` 为当前主机编译原生辅助进程，读取相同 PNG 并返回候选文字和归一化坐标。调用方核验截图 SHA-256、尺寸与辅助进程架构，再执行原有布局及点击断言。预期文字未识别、识别失败或结果不匹配均会使界面测试失败。辅助进程与截图在每个测试会话结束时清理。
+
 ## 公开源码与协作
 
 `Sources/`、`Tests/` 的大小写是接口的一部分；测试目标在 manifest 中明确指定 `Tests/ChengWenTests`。不复制整个工作目录公开：
@@ -42,4 +54,4 @@ python3 scripts/export_source.py /path/to/new/澄闻-source.zip
 
 脚本只导出审查后的白名单，包含 MIT LICENSE、隐私/安全/贡献说明、CI、测试、构建脚本和必要资源，附 ZIP 校验和及含执行权限的逐文件清单；先暂存完整三件套再排他发布，目标已存在时拒绝覆盖，失败回滚本次输出。不要导出到 `Sources/` 或 `Tests/`。历史引擎、私有维护记录、缓存与个人材料不进入导出。无 Git 仓库时构建信息的提交/dirty 值为 null，不虚构提交。
 
-GitHub CI 仅执行验证，不部署、不发布。它使用固定官方 Action commit，安装隔离宿主依赖和 FFmpeg，失败时归档验证日志。新增 CI 配置不代表远端已运行通过。变更记录见 [CHANGELOG](../CHANGELOG.md)，贡献及敏感信息反馈分别见 [CONTRIBUTING](../CONTRIBUTING.md)、[SECURITY](../SECURITY.md)。
+GitHub CI 在 macOS 15 的标准 Intel 运行器执行原生测试，并交叉编译两个 Release 目标；它仅执行验证，不部署、不发布。它使用固定官方 Action commit，安装隔离宿主依赖，并通过 `scripts/prepare_ci_tools.py` 校验固定 SHA-256 后，从上游源码构建 FFmpeg/FFprobe 9.1 及 MP3 编码依赖 LAME 4.1。源码分别来自 [FFmpeg 官方发布目录](https://ffmpeg.org/releases/)与 [LAME 官方发布目录](https://sourceforge.net/projects/lame/files/lame/)，归档摘要与官方 Homebrew 配方元数据交叉核对；升级时重新核对版本、来源与摘要。工具、源码及构建日志仅驻留于 `RUNNER_TEMP`，不随应用分发，不上传为附件。FFmpeg 使用 LGPL 默认配置，LAME 为 LGPL-2.0-or-later，应用许可不变。公开日志报告门禁结果；失败时仅补充阶段、源码已声明的失败用例名和项目相对行号，完整验证输出不上传。失败时在受控环境复现对应提交。公开 QA 保留版本、范围、结论与限制，完整日志和逐轮数据保存在受控位置。新增 CI 配置不代表远端已运行通过。变更记录见 [CHANGELOG](../CHANGELOG.md)，贡献及敏感信息反馈分别见 [CONTRIBUTING](../CONTRIBUTING.md)、[SECURITY](../SECURITY.md)。

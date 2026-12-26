@@ -4,7 +4,7 @@
 
 **macOS 音乐下载与收藏**
 
-**0.9.6** · [Apple 芯片（arm64）](https://github.com/ixiehao/chengwen/releases/download/v0.9.6/chengwen-0.9.6-arm64.dmg) · [Intel（x86_64）](https://github.com/ixiehao/chengwen/releases/download/v0.9.6/chengwen-0.9.6-x86_64.dmg)
+**0.9.7** · [Apple 芯片（arm64）](https://github.com/ixiehao/chengwen/releases/download/v0.9.7/chengwen-0.9.7-arm64.dmg) · [Intel（x86_64）](https://github.com/ixiehao/chengwen/releases/download/v0.9.7/chengwen-0.9.7-x86_64.dmg)
 
 ![搜索界面（合成数据）](docs/screenshot.png)
 

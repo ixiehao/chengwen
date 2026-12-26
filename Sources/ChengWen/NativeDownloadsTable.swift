@@ -297,7 +297,7 @@ final class NativeDownloadActionsCell: NSTableCellView {
     func configure(_ job: DownloadJob, enabled: Bool) {
         let needsSearch = !job.active && job.state != "completed" && job.track.url.isEmpty
         primary.title = job.active ? "取消" : job.state == "completed" ? "显示文件" : needsSearch ? "重新搜索" : "重试"
-        primary.image = nativeControlImage(job.active ? "x" : job.state == "completed" ? "folder" : needsSearch ? "search" : "refresh", size: 12)
+        primary.image = nativeControlImage(job.active ? "x" : job.state == "completed" ? "folder-search" : needsSearch ? "search" : "refresh", size: 12)
         primary.isEnabled = enabled && job.state != "cancelling"
         switchSource.isHidden = job.state != "failed"; more.isHidden = job.state != "failed"
         switchSource.isEnabled = enabled; more.isEnabled = enabled

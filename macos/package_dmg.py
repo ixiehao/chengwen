@@ -21,11 +21,11 @@ import platform
 
 try:
     from .native_package_smoke import smoke
-    from .verify_app import verify
+    from .verify_app import verify, audit_tabler_resources, audit_public_qa_summary
     from .build_support import PackagingLock, termination_handlers, run_checked, publish_artifacts
 except ImportError:
     from native_package_smoke import smoke
-    from verify_app import verify
+    from verify_app import verify, audit_tabler_resources, audit_public_qa_summary
     from build_support import PackagingLock, termination_handlers, run_checked, publish_artifacts
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,7 +34,7 @@ NATIVE_BUILD_FILES = ("package_dmg.py", "build_support.py", "native_package_smok
 NOTICE_FILES = ("README.md", "dependencies.json", "tabler-icons-LICENSE.txt", "TuneWeave-MIT.txt", "Listen1-MIT.txt")
 PUBLIC_ROOT_FILES = ("LICENSE", "README.md", "CONTRIBUTING.md", "PRIVACY.md", "SECURITY.md", "CHANGELOG.md", ".gitignore", "dev-requirements.txt", "Package.swift", "启动澄闻.command")
 PUBLIC_DOCS = ("README.md", "DEVELOPMENT.md", "PACKAGING.md", "VALIDATION.md", "ACCOUNT_INTEGRATION.md", "AUDIO_TOOLS.md", "FAILURE_DIAGNOSTICS.md", "MONTEREY.md", "QA_DETAILS.md", "SOURCE_ADAPTERS.md", "UI_DESIGN.md", "BRANDING.md")
-PUBLIC_SCRIPTS = ("validate.py", "export_source.py", "verify_public_source.py")
+PUBLIC_SCRIPTS = ("validate.py", "export_source.py", "verify_public_source.py", "prepare_ci_tools.py")
 PUBLIC_GITHUB_FILES = (".github/workflows/ci.yml", ".github/ISSUE_TEMPLATE/config.yml")
 
 
@@ -68,7 +68,10 @@ def source_files():
     names += ["docs/screenshot.png", "docs/promotion/chengwen-overview-zh.webp"]
     files = [ROOT / name for name in names if (ROOT / name).is_file()]
     for folder in ("Sources", "Tests"):
-        files += [p for p in (ROOT / folder).rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store" and p.suffix not in {".pyc", ".pyo"}]
+        files += [p for p in (ROOT / folder).rglob("*") if p.is_file()
+                  and not any(part in {"__pycache__", "维护记录", ".local"} or part.startswith(".build") or part.endswith(".dSYM") for part in p.relative_to(ROOT / folder).parts)
+                  and p.name != ".DS_Store"
+                  and p.suffix.lower() not in {".pyc", ".pyo", ".log", ".dmp", ".dmg", ".zip", ".trace", ".profraw", ".profdata"}]
     files += [ROOT / "docs" / name for name in PUBLIC_DOCS if (ROOT / "docs" / name).is_file()]
     for name in ("native-070-anonymous.json", "native-080-anonymous.json"):
         public_validation = ROOT / "docs/backend-validation" / name
@@ -111,6 +114,11 @@ def validate_public_source():
         notice = (ROOT / "THIRD_PARTY" / name).read_text()
         if "MIT License" not in notice or "Copyright" not in notice:
             raise ValueError("Missing third-party copyright/license: " + name)
+    tabler = next(record for record in dependencies if record.get("name") == "Tabler Icons")
+    audit_tabler_resources(ROOT / "Sources/ChengWen/Resources/Tabler", tabler["version"], (ROOT / "THIRD_PARTY/tabler-icons-LICENSE.txt").read_text())
+    for path in source_files():
+        if path.parent == ROOT / "docs/backend-validation":
+            audit_public_qa_summary(json.loads(path.read_text()), path.relative_to(ROOT).as_posix())
     release_info()
     return selected
 

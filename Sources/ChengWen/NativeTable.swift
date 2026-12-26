@@ -80,9 +80,9 @@ struct LibraryProbePresentation {
         case "failed", "unavailable", "blocked":
             title = "试读失败"; icon = "alert-circle"; color = LibraryTheme.failure; isProblem = true
         case "authentication", "verification", "needs_authentication", "auth":
-            title = "需验证"; icon = "info-circle"; color = LibraryTheme.warning; isProblem = true
+            title = "需验证"; icon = "shield-lock"; color = LibraryTheme.warning; isProblem = true
         case "testing", "checking", "running":
-            title = "测试中"; icon = "activity"; color = LibraryTheme.accent; isProblem = false
+            title = "测试中"; icon = "loader-2"; color = LibraryTheme.accent; isProblem = false
         case "queued":
             title = "等待测试"; icon = "clock"; color = LibraryTheme.accent; isProblem = false
         default:
