@@ -35,7 +35,7 @@ NOTICE_FILES = ("README.md", "dependencies.json", "tabler-icons-LICENSE.txt", "T
 PUBLIC_ROOT_FILES = ("LICENSE", "README.md", "docs/CONTRIBUTING.md", "docs/PRIVACY.md", "docs/SECURITY.md", "docs/CHANGELOG.md", ".gitignore", "dev-requirements.txt", "Package.swift", "启动澄闻.command")
 PUBLIC_DOCS = ("README.md", "DEVELOPMENT.md", "PACKAGING.md", "VALIDATION.md", "ACCOUNT_INTEGRATION.md", "AUDIO_TOOLS.md", "FAILURE_DIAGNOSTICS.md", "MONTEREY.md", "QA_DETAILS.md", "SOURCE_ADAPTERS.md", "UI_DESIGN.md", "BRANDING.md")
 PUBLIC_SCRIPTS = ("validate.py", "export_source.py", "verify_public_source.py", "prepare_ci_tools.py")
-PUBLIC_GITHUB_FILES = (".github/workflows/ci.yml", ".github/ISSUE_TEMPLATE/config.yml")
+PUBLIC_GITHUB_FILES = (".github/workflows/ci.yml", ".github/workflows/public-repository-guard.yml", ".github/ISSUE_TEMPLATE/config.yml")
 
 
 def execute(arguments, **options):

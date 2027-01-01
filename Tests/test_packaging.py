@@ -145,7 +145,7 @@ def minimal_native_app(tmp_path):
     with zipfile.ZipFile(resources / "澄闻-0.6.0-source.zip", "w") as archive:
         archive.writestr("澄闻/Package.swift", "synthetic package")
         archive.writestr("澄闻/LICENSE", license_text)
-        for name in ("docs/CONTRIBUTING.md", "docs/PRIVACY.md", "docs/SECURITY.md", "docs/CHANGELOG.md", "dev-requirements.txt", ".github/workflows/ci.yml", "Tests/test_packaging.py", "scripts/validate.py", "scripts/export_source.py", "scripts/verify_public_source.py"):
+        for name in ("docs/CONTRIBUTING.md", "docs/PRIVACY.md", "docs/SECURITY.md", "docs/CHANGELOG.md", "dev-requirements.txt", ".github/workflows/ci.yml", ".github/workflows/public-repository-guard.yml", "Tests/test_packaging.py", "scripts/validate.py", "scripts/export_source.py", "scripts/verify_public_source.py"):
             archive.writestr("澄闻/" + name, "Synthetic public material")
         archive.writestr("澄闻/Sources/ChengWen/App.swift", "synthetic native source")
     return app
@@ -235,6 +235,7 @@ def test_current_public_allowlist_is_complete_and_rejects_workspace_history():
     assert "LICENSE" in names and "Tests/test_packaging.py" in names
     assert "tools/build-brand-icon.swift" in names
     assert ".github/workflows/ci.yml" in names
+    assert ".github/workflows/public-repository-guard.yml" in names
     assert not any(name.startswith(("维护记录/", "docs/youget-probe/", "tools/probe_youget")) or "YOUGET_PROBE" in name for name in names)
 
 
