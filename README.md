@@ -24,4 +24,4 @@
 
 选择「帮助 → 检查更新…」可查询最新版本。
 
-澄闻采用 MIT 许可证。[从源码运行](docs/DEVELOPMENT.md) · [许可证](LICENSE) · [第三方声明](THIRD_PARTY/README.md) · [隐私](PRIVACY.md) · [安全报告](SECURITY.md) · [项目文档](docs/README.md)
+澄闻采用 MIT 许可证。[从源码运行](docs/DEVELOPMENT.md) · [许可证](LICENSE) · [第三方声明](THIRD_PARTY/README.md) · [隐私](docs/PRIVACY.md) · [安全报告](docs/SECURITY.md) · [项目文档](docs/README.md)

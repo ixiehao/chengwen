@@ -92,7 +92,7 @@ def audit_native_contents(application, version):
     with zipfile.ZipFile(source) as archive:
         names = archive.namelist()
         assert "澄闻/Package.swift" in names and any(name.startswith("澄闻/Sources/") and name.endswith(".swift") for name in names), "Incomplete native source archive"
-        required_public = {"LICENSE", "CONTRIBUTING.md", "PRIVACY.md", "SECURITY.md", "CHANGELOG.md", "dev-requirements.txt", ".github/workflows/ci.yml", "Tests/test_packaging.py", "scripts/validate.py", "scripts/export_source.py", "scripts/verify_public_source.py"}
+        required_public = {"LICENSE", "docs/CONTRIBUTING.md", "docs/PRIVACY.md", "docs/SECURITY.md", "docs/CHANGELOG.md", "dev-requirements.txt", ".github/workflows/ci.yml", "Tests/test_packaging.py", "scripts/validate.py", "scripts/export_source.py", "scripts/verify_public_source.py"}
         assert {"澄闻/" + name for name in required_public}.issubset(names), "Missing public-source license or verification entry points"
         assert archive.read("澄闻/LICENSE").decode() == project_license, "Source and App project licenses differ"
         for name in names:
